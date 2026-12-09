@@ -10,5 +10,15 @@ resource "azurerm_nginx_api_key" "nginx_api_keys" {
   name                = each.value.name
   nginx_deployment_id = each.value.nginx_deployment_id
   secret_text         = each.value.secret_text != null ? each.value.secret_text : try(data.azurerm_key_vault_secret.secret_text[each.key].value, null)
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
