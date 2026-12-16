@@ -41,10 +41,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.nginx_api_keys : (
+        (v.secret_text_key_vault_id == null) == (v.secret_text_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both secret_text_key_vault_id and secret_text_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.nginx_api_keys : (
         length(v.name) > 0
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.nginx_api_keys : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.nginx_deployment_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -54,6 +70,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
